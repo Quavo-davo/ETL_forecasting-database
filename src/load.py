@@ -20,6 +20,7 @@ def table_maker():
     )
     reust = get_data(region,first,last)
     dattas = clean_data(reust)
+    rows = list(dattas.itertuples(index=False, name=None))
     curr = conn.cursor()
 
     curr.execute(""" CREATE TABLE IF NOT EXISTS energy(
@@ -31,8 +32,8 @@ def table_maker():
     """) 
 
     curr.execute(""" INSERT INTO energy (bidding_zone, ts_utc, price_eur_mwh) VALUES
-    (dattas)
-    """)
+    (%s,%s,%s)
+    """, rows)
 
     conn.commit()
     curr.close()
