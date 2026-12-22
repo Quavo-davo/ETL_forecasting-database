@@ -3,10 +3,11 @@ import requests
 import os 
 import time 
 
-def get_data(first,last):
-    import requests
+def get_data(region,first,last):
     r = requests.get(
         "https://api.energy-charts.info/price",
-        params={"bzn": "IT-North", "start": first, "end": last},
+        params={"bzn": region, "start": first, "end": last},
+
     )
-    return r
+    data= r.json()
+    return data 
