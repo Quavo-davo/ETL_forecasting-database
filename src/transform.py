@@ -1,39 +1,7 @@
-import pandas as pd 
-import psycopg2
-import os 
-from dotenv import load_dotenv
 from extract import get_data
-load_dotenv()
+import pandas as pd 
 
-first = '2024-01-01'
-last = '2026-12-12'
-region = 'IT-North'
-
-def table_maker():
-    conn = psycopg2.connect(
-        host="localhost",
-        port=5432,
-        user=os.getenv("POSTGRES_USER"),
-        password=os.getenv("POSTGRES_PASSWORD"),
-        dbname=os.getenv("POSTGRES_DB"),
-    )
-    reust = get_data(region,first,last)
-    curr = conn.cursor()
-
-    curr.execute(""" CREATE TABLE IF NOT EXISTS energy(
-        bidding_zone TEXT NOT NULL,
-        ts_utc TEXT NOT NULL,
-        price_eur_mwh NUMERIC(10,2),
-        PRIMARY KEY (bidding_zone,ts_utc)
-        )
-    """) 
-
-    curr.execute(""" INSERT INTO energy (bidding_zone, ts_utc, price_eur_mwh) VALUES
-    (reust)
-    """)
-
-    conn.commit()
-    curr.close()
-    conn.close()
-
-    
+def clean_data(data):
+    clean = pd.DataFrame.from_dict(
+            data,orient='index',columns = ['bidding_zone', 'ts_utc', 'price_eur_mwh']).astype({'bidding_zone': 'string', 'ts_utc': 'string', 'price_eur_mwh': float})
+    return clean
