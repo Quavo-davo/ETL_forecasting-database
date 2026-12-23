@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock
 import load 
-from load improt table_maker
+from load import table_maker
 
 def test_table_maker(monkeypatch):
     mock_conn = MagicMock()
@@ -20,7 +20,7 @@ def test_table_maker(monkeypatch):
     assert any('INSERT INTO' in s for s in sql)
 
     insert_call = [c for c in calls if 'INSERT INTO' in c.args[0]][0]
-    assert insert_call.args[1] == [('IT-North', '2024-01-01T00:00:00Z', 11.5)]
+    assert insert_call.args[1] == [('IT-North', '2024-01-01T00:00:00Z', 115.5)]
 
     mock_conn.commit.assert_called_once()
     

@@ -10,17 +10,15 @@ first = '2024-01-01'
 last = '2026-12-12'
 region = 'IT-North'
 
-def table_maker():
+def table_maker(df):
     conn = psycopg2.connect(
         host="localhost",
-        port=5432,
+        port=5433,
         user=os.getenv("POSTGRES_USER"),
         password=os.getenv("POSTGRES_PASSWORD"),
         dbname=os.getenv("POSTGRES_DB"),
     )
-    reust = get_data(region,first,last)
-    dattas = clean_data(reust)
-    rows = list(dattas.itertuples(index=False, name=None))
+    rows = list(df.itertuples(index=False, name=None))
     curr = conn.cursor()
 
     curr.execute(""" CREATE TABLE IF NOT EXISTS energy(
@@ -31,7 +29,7 @@ def table_maker():
         )
     """) 
 
-    curr.execute(""" INSERT INTO energy (bidding_zone, ts_utc, price_eur_mwh) VALUES
+    curr.executemany(""" INSERT INTO energy (bidding_zone, ts_utc, price_eur_mwh) VALUES
     (%s,%s,%s)
     """, rows)
 
